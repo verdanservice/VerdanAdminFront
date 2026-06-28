@@ -1,0 +1,179 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap');
+
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', sans-serif;
+  --font-display: 'Outfit', sans-serif;
+  
+  --color-bg-main: var(--background);
+  --color-text-main: var(--foreground);
+  --color-bg-card: var(--card);
+  --color-text-card: var(--card-foreground);
+  --color-border-main: var(--border);
+  --color-primary-main: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-text: var(--primary-foreground);
+  --color-muted-main: var(--muted);
+  --color-muted-text: var(--muted-foreground);
+  --color-bg-accent: var(--accent);
+  
+  --shadow-premium: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 8px -1px rgba(0, 0, 0, 0.03);
+  --shadow-premium-hover: 0 10px 25px -3px rgba(0, 0, 0, 0.08), 0 4px 12px -2px rgba(0, 0, 0, 0.05);
+}
+
+:root {
+  --background: #f8fafc;
+  --foreground: #0f172a;
+  --card: #ffffff;
+  --card-foreground: #0f172a;
+  --border: #e2e8f0;
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-foreground: #ffffff;
+  --muted: #64748b;
+  --muted-foreground: #94a3b8;
+  --accent: #f1f5f9;
+  
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0b0f19;
+  --foreground: #f8fafc;
+  --card: #151b2c;
+  --card-foreground: #f8fafc;
+  --border: #1e293b;
+  --primary: #6366f1;
+  --primary-hover: #4f46e5;
+  --primary-foreground: #ffffff;
+  --muted: #94a3b8;
+  --muted-foreground: #475569;
+  --accent: #1e293b;
+  
+  color-scheme: dark;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  transition: background-color 0.2s ease, color 0.2s ease;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
+}
+
+/* Skeleton Loading Custom Styles */
+.skeleton-custom {
+  background-color: var(--border) !important;
+  opacity: 0.6;
+}
+
+/* Highlighting context menu items */
+.context-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  font-size: 14px;
+  color: var(--foreground);
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background-color 0.15s;
+}
+
+.context-menu-item:hover {
+  background-color: var(--accent);
+}
+
+/* ag-Grid Custom Styling to match custom UI design */
+.ag-theme-quartz {
+  --ag-font-family: 'Inter', sans-serif;
+  --ag-font-size: 13px;
+  --ag-background-color: var(--card);
+  --ag-header-background-color: color-mix(in srgb, var(--primary) 5%, transparent);
+  --ag-odd-row-background-color: color-mix(in srgb, var(--accent) 30%, transparent);
+  --ag-border-color: var(--border);
+  --ag-text-color: var(--foreground);
+  --ag-header-foreground-color: var(--foreground);
+  --ag-header-cell-hover-background-color: var(--accent);
+  --ag-row-hover-color: var(--accent);
+  --ag-selected-row-background-color: color-mix(in srgb, var(--primary) 10%, transparent);
+  --ag-primary-color: var(--primary);
+  --ag-secondary-border-color: var(--border);
+  --ag-control-panel-background-color: var(--card);
+  
+  --ag-borders: solid 1px;
+  --ag-border-radius: 12px;
+
+  /* Custom separators and resize handles */
+  --ag-header-column-separator-display: block;
+  --ag-header-column-separator-color: var(--border);
+  --ag-header-column-separator-height: 100%;
+  --ag-header-column-resize-handle-display: block;
+  --ag-header-column-resize-handle-color: var(--primary);
+  --ag-header-column-resize-handle-height: 100%;
+  --ag-header-column-resize-handle-width: 4px;
+  
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border) !important;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05);
+}
+
+.ag-theme-quartz .ag-header {
+  border-bottom: 1px solid var(--border) !important;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-size: 11px;
+}
+
+.ag-theme-quartz .ag-header-cell {
+  border-right: 1px solid var(--border) !important;
+}
+
+.ag-theme-quartz .ag-header-cell:last-child {
+  border-right: none !important;
+}
+
+.ag-theme-quartz .ag-row {
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 40%, transparent) !important;
+  transition: background-color 0.15s ease;
+}
+
+.ag-theme-quartz .ag-cell {
+  display: flex;
+  align-items: center;
+  padding-left: 20px;
+  padding-right: 20px;
+  font-weight: 500;
+  border-right: 1px solid color-mix(in srgb, var(--border) 45%, transparent) !important;
+}
+
+.ag-theme-quartz .ag-cell:last-child {
+  border-right: none !important;
+}
+
+/* Custom styling for status badges and items rendering inside grid cell */
+.ag-theme-quartz .ag-cell .flex {
+  align-items: center;
+}
