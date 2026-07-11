@@ -8,6 +8,7 @@ import toast from 'react-hot-toast';
 import { login } from '../../store/slices/authSlice';
 import { LOGIN_SCHEMA } from '../../validations/schemas';
 import authService from '../../services/auth.service';
+import userService from '../../services/user.service';
 import Input from '../../components/ui/Input';
 import Button from '../../components/ui/Button';
 
@@ -32,7 +33,28 @@ export const Login = () => {
       localStorage.setItem('admin_refresh_token', refreshToken);
       localStorage.setItem('admin_auth', 'true');
 
-      dispatch(login({ user, role: 'Super Admin' }));
+      let resolvedRole = 'Admin'; // Default fallback role
+      try {
+        const usersRes = await userService.getAllUsers();
+        if (usersRes.data && usersRes.data.success && usersRes.data.data) {
+          const matchedUser = usersRes.data.data.find(
+            u => (u.email || '').toLowerCase() === (data.email || '').toLowerCase()
+          );
+          if (matchedUser && matchedUser.roleName) {
+            const dbRoleName = matchedUser.roleName.trim();
+            const normalized = dbRoleName.toLowerCase().replace(/\s+/g, '');
+            if (normalized === 'superadmin' || normalized === 'suparadmin') {
+              resolvedRole = 'Super Admin';
+            } else {
+              resolvedRole = dbRoleName;
+            }
+          }
+        }
+      } catch (roleErr) {
+        console.error('Failed to resolve role dynamically from database list', roleErr);
+      }
+
+      dispatch(login({ user, role: resolvedRole }));
       toast.success(`Welcome back, ${user.name}!`);
       navigate('/dashboard');
     } catch (err) {
@@ -47,18 +69,12 @@ export const Login = () => {
         <p className="text-xs text-muted-main mt-1">Enter your admin panel email credentials.</p>
       </div>
 
-      <div className="p-3 bg-indigo-500/10 border border-indigo-500/20 text-indigo-700 dark:text-indigo-400 rounded-lg text-xs flex flex-col gap-1 select-all">
-        <span className="font-bold uppercase tracking-wider text-[9px]">Mock Login:</span>
-        <div>Email: <span className="font-semibold">admin@verdan.com</span></div>
-        <div>Password: <span className="font-semibold">password</span></div>
-      </div>
-
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
         <Input
           label="Email Address"
           type="email"
           icon={FiMail}
-          placeholder="admin@verdan.com"
+          placeholder="verdan@admin.com"
           error={errors.email?.message}
           {...register('email')}
         />

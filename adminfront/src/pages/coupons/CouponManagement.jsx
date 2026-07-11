@@ -7,8 +7,8 @@ export const CouponManagement = () => {
   const fields = [
     { name: 'code', label: 'Promo Code', type: 'text', validation: COUPON_SCHEMA.code },
     { name: 'discount', label: 'Discount Amount (%)', type: 'text', placeholder: 'e.g. 20%', validation: COUPON_SCHEMA.discount },
-    { name: 'maxDiscount', label: 'Max Discount Limit', type: 'text', placeholder: 'e.g. $15', validation: COUPON_SCHEMA.maxDiscount },
-    { name: 'minOrder', label: 'Min Order Required', type: 'text', placeholder: 'e.g. $50', validation: COUPON_SCHEMA.minOrder },
+    { name: 'maxDiscount', label: 'Max Discount Limit', type: 'text', placeholder: 'e.g. ₹15', validation: COUPON_SCHEMA.maxDiscount },
+    { name: 'minOrder', label: 'Min Order Required', type: 'text', placeholder: 'e.g. ₹50', validation: COUPON_SCHEMA.minOrder },
     { name: 'expiryDate', label: 'Expiry Date', type: 'date', validation: COUPON_SCHEMA.expiryDate },
     {
       name: 'status',

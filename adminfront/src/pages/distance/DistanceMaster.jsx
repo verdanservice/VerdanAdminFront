@@ -7,8 +7,8 @@ export const DistanceMaster = () => {
   const fields = [
     { name: 'city', label: 'City', type: 'text', validation: DISTANCE_SCHEMA.city },
     { name: 'baseRange', label: 'Base Range', type: 'text', placeholder: 'e.g. 0 - 5 km', validation: DISTANCE_SCHEMA.baseRange },
-    { name: 'basePrice', label: 'Base Price', type: 'text', placeholder: 'e.g. $2.00', validation: DISTANCE_SCHEMA.basePrice },
-    { name: 'excessPricePerKm', label: 'Excess Price (per km/mile)', type: 'text', placeholder: 'e.g. $0.50', validation: DISTANCE_SCHEMA.excessPricePerKm },
+    { name: 'basePrice', label: 'Base Price', type: 'text', placeholder: 'e.g. ₹2.00', validation: DISTANCE_SCHEMA.basePrice },
+    { name: 'excessPricePerKm', label: 'Excess Price (per km/mile)', type: 'text', placeholder: 'e.g. ₹0.50', validation: DISTANCE_SCHEMA.excessPricePerKm },
     {
       name: 'status',
       label: 'Status',

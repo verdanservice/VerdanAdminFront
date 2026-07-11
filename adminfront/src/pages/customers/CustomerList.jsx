@@ -1,7 +1,8 @@
 import React from 'react';
 import CrudPage from '../../components/common/CrudPage';
-import { DUMMY_CUSTOMERS } from '../../data/dummyData';
 import * as Yup from 'yup';
+import CustomerDetails from './CustomerDetails';
+import customerService from '../../services/customer.service';
 
 export const CustomerList = () => {
   const fields = [
@@ -22,13 +23,51 @@ export const CustomerList = () => {
     { name: 'joinedDate', label: 'Joined Date', type: 'text', defaultValue: '2026-06-28', validation: Yup.string().required('Joined Date is required') },
   ];
 
+  const fetchCustomers = async () => {
+    const response = await customerService.getCustomers();
+    if (response.data && response.data.success && response.data.data) {
+      response.data.data = response.data.data.map(c => ({
+        id: c.id,
+        name: `${c.firstName || ''} ${c.lastName || ''}`.trim() || 'Customer Account',
+        email: c.email,
+        phone: c.phoneNo || c.phone || '',
+        status: c.status || 'Active',
+        joinedDate: c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '2026-06-28'
+      }));
+    }
+    return response;
+  };
+
+  const handleUpdate = async (id, data) => {
+    const nameParts = (data.name || '').trim().split(/\s+/);
+    const firstName = nameParts[0] || 'Customer';
+    const lastName = nameParts.slice(1).join(' ') || 'Account';
+    const payload = {
+      firstName,
+      lastName,
+      email: data.email,
+      phoneNo: data.phone,
+      status: data.status
+    };
+    return customerService.updateCustomer(id, payload);
+  };
+
+  const handleDelete = async (id) => {
+    return customerService.deleteCustomer(id);
+  };
+
   return (
     <CrudPage
       title="Customer List"
       entityName="Customer"
-      initialData={DUMMY_CUSTOMERS}
+      initialData={[]}
       fields={fields}
       searchPlaceholder="Search customers by name, email or phone..."
+      renderDetails={(row) => <CustomerDetails customerId={row.id} showHeader={false} />}
+      showAddButton={false}
+      fetchData={fetchCustomers}
+      onUpdate={handleUpdate}
+      onDelete={handleDelete}
     />
   );
 };

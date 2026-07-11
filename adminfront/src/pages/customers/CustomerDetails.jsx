@@ -1,12 +1,18 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { DUMMY_CUSTOMERS, DUMMY_BOOKINGS, DUMMY_CUSTOMER_PAYMENTS } from '../../data/dummyData';
 import { FiMail, FiPhone, FiCalendar, FiDollarSign, FiClock, FiActivity } from 'react-icons/fi';
 import Badge from '../../components/ui/Badge';
 import Select from '../../components/ui/Select';
 import DataTable from '../../components/tables/DataTable';
 
-export const CustomerDetails = () => {
-  const [selectedId, setSelectedId] = useState(1);
+export const CustomerDetails = ({ customerId, showHeader = true }) => {
+  const [selectedId, setSelectedId] = useState(customerId || 1);
+
+  useEffect(() => {
+    if (customerId) {
+      setSelectedId(customerId);
+    }
+  }, [customerId]);
 
   const customer = DUMMY_CUSTOMERS.find(c => c.id === Number(selectedId)) || DUMMY_CUSTOMERS[0];
   const bookings = DUMMY_BOOKINGS.filter(b => b.customer === customer.name);
@@ -26,20 +32,22 @@ export const CustomerDetails = () => {
 
   return (
     <div className="flex flex-col gap-6 text-left">
-      <div className="flex justify-between items-center flex-wrap gap-4">
-        <div>
-          <h2 className="text-xl font-bold font-display text-text-main">Customer Explorer</h2>
-          <p className="text-xs text-muted-main">Detailed profiling, history logs and payment sheets.</p>
+      {showHeader && (
+        <div className="flex justify-between items-center flex-wrap gap-4">
+          <div>
+            <h2 className="text-xl font-bold font-display text-text-main">Customer Explorer</h2>
+            <p className="text-xs text-muted-main">Detailed profiling, history logs and payment sheets.</p>
+          </div>
+          <div className="w-60">
+            <Select
+              label="Switch Customer"
+              value={selectedId}
+              onChange={(e) => setSelectedId(Number(e.target.value))}
+              options={DUMMY_CUSTOMERS.map(c => ({ value: c.id, label: c.name }))}
+            />
+          </div>
         </div>
-        <div className="w-60">
-          <Select
-            label="Switch Customer"
-            value={selectedId}
-            onChange={(e) => setSelectedId(Number(e.target.value))}
-            options={DUMMY_CUSTOMERS.map(c => ({ value: c.id, label: c.name }))}
-          />
-        </div>
-      </div>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Profile Card */}
@@ -77,7 +85,7 @@ export const CustomerDetails = () => {
               </div>
               <div className="flex flex-col">
                 <span className="text-[10px] text-muted-main uppercase font-bold">Total Spent</span>
-                <span className="text-lg font-bold text-text-main">$540.00</span>
+                <span className="text-lg font-bold text-text-main">₹540.00</span>
               </div>
             </div>
             <div className="p-4 border border-border-main rounded-xl bg-bg-card shadow-sm flex items-center gap-4">

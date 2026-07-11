@@ -1,12 +1,39 @@
 import React from 'react';
 import DataTable from '../../components/tables/DataTable';
 import { BookingBarChart } from '../../components/charts/DashboardCharts';
-import { DUMMY_CUSTOMERS } from '../../data/dummyData';
 import Button from '../../components/ui/Button';
 import toast from 'react-hot-toast';
 import { FiDownload } from 'react-icons/fi';
 
 export const CustomerReport = () => {
+  const customers = React.useMemo(() => {
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('verdan_crud_customer') : null;
+    return saved ? JSON.parse(saved) : [];
+  }, []);
+
+  const monthlyRegistrationsData = React.useMemo(() => {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const registrationsByMonth = {};
+    months.forEach(m => {
+      registrationsByMonth[m] = 0;
+    });
+
+    customers.forEach(c => {
+      if (c.joinedDate) {
+        const d = new Date(c.joinedDate);
+        if (!isNaN(d.getTime())) {
+          const monthName = months[d.getMonth()];
+          registrationsByMonth[monthName]++;
+        }
+      }
+    });
+
+    return months.map(m => ({
+      name: m,
+      bookings: registrationsByMonth[m]
+    }));
+  }, [customers]);
+
   const columns = [
     { header: 'Customer', accessorKey: 'name' },
     { header: 'Email', accessorKey: 'email' },
@@ -18,15 +45,6 @@ export const CustomerReport = () => {
   const handleExport = () => {
     toast.success('Customer report downloaded!');
   };
-
-  const chartData = [
-    { name: 'Jan', bookings: 120 },
-    { name: 'Feb', bookings: 250 },
-    { name: 'Mar', bookings: 310 },
-    { name: 'Apr', bookings: 280 },
-    { name: 'May', bookings: 400 },
-    { name: 'Jun', bookings: 540 },
-  ];
 
   return (
     <div className="flex flex-col gap-6 text-left">
@@ -42,10 +60,10 @@ export const CustomerReport = () => {
 
       <div className="p-5 border border-border-main rounded-xl bg-bg-card shadow-premium">
         <h3 className="text-xs font-bold text-text-main mb-4 uppercase tracking-wider">New Registrations</h3>
-        <BookingBarChart data={chartData} />
+        <BookingBarChart data={monthlyRegistrationsData} />
       </div>
 
-      <DataTable columns={columns} data={DUMMY_CUSTOMERS} searchPlaceholder="Search customer entries..." />
+      <DataTable columns={columns} data={customers} searchPlaceholder="Search customer entries..." />
     </div>
   );
 };

@@ -1,25 +1,27 @@
 export const ENDPOINTS = {
-  LOGIN: '/auth/login',
-  LOGOUT: '/auth/logout',
-  FORGOT_PASSWORD: '/auth/forgot-password',
-  RESET_PASSWORD: '/auth/reset-password',
-  CHANGE_PASSWORD: '/auth/change-password',
-  REGISTER_USER: '/auth/register-user',
+  LOGIN: '/Account/login',
+  LOGOUT: '/Account/logout',
+  FORGOT_PASSWORD: '/Account/forgot-password',
+  RESET_PASSWORD: '/Account/reset-password',
+  CHANGE_PASSWORD: '/Account/change-password',
+  REGISTER_USER: '/Account/register-user',
   
-  USERS: '/users',
-  USER_DETAILS: (id) => `/users/${id}`,
-  USER_STATUS: (id) => `/users/${id}/status`,
-  USER_RESET_PASSWORD: (id) => `/users/${id}/reset-password`,
+  USERS: '/User',
+  USER_DETAILS: (id) => `/User/${id}`,
+  USER_STATUS: (id) => `/User/${id}/status`,
+  USER_RESET_PASSWORD: (id) => `/User/${id}/reset-password`,
   
-  ROLES: '/roles',
-  ROLE_DETAILS: (id) => `/roles/${id}`,
-  ROLE_PERMISSIONS: (id) => `/roles/${id}/permissions`,
+  ROLES: '/Role',
+  ROLE_DETAILS: (id) => `/Role/${id}`,
+  ROLE_PERMISSIONS: (id) => `/Role/${id}/permissions`,
   
-  CUSTOMERS: '/customers',
-  CUSTOMER_DETAILS: (id) => `/customers/${id}`,
+  CUSTOMERS: '/Customer',
+  CUSTOMER_DETAILS: (id) => `/Customer/${id}`,
   
-  WORKERS: '/workers',
-  WORKER_DETAILS: (id) => `/workers/${id}`,
+  WORKERS: '/Worker',
+  WORKER_DETAILS: (id) => `/Worker/${id}`,
+  WORKER_SUSPEND: (id) => `/Worker/${id}/suspend`,
+  WORKER_UNSUSPEND: (id) => `/Worker/${id}/unsuspend`,
   
   BOOKINGS: '/bookings',
   BOOKING_DETAILS: (id) => `/bookings/${id}`,
@@ -31,6 +33,19 @@ export const ENDPOINTS = {
   
   REPORTS: '/reports',
   SETTINGS: '/settings',
+  SUBSERVICES: '/SubService',
+  SUBSERVICE_DETAILS: (id) => `/SubService/${id}`,
+  SERVICES: '/Service',
+  SERVICE_DETAILS: (id) => `/Service/${id}`,
+  
+  COUNTRY: '/Country',
+  COUNTRY_DETAILS: (id) => `/Country/${id}`,
+  STATE: '/State',
+  STATE_DETAILS: (id) => `/State/${id}`,
+  CITY: '/City',
+  CITY_DETAILS: (id) => `/City/${id}`,
+  PINCODE: '/Pincode',
+  PINCODE_DETAILS: (id) => `/Pincode/${id}`,
 };
 
 export default ENDPOINTS;

@@ -9,13 +9,87 @@ import {
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import DataTable from '../../components/tables/DataTable';
 import Badge from '../../components/ui/Badge';
-import { 
-  CHART_REVENUE, CHART_SERVICE_EARNINGS, CHART_BOOKINGS, DUMMY_BOOKINGS, DUMMY_CUSTOMER_PAYMENTS 
-} from '../../data/dummyData';
 import { useSelector } from 'react-redux';
 
 export const Dashboard = () => {
-  const usersCount = useSelector((state) => state.users.list.length);
+  const users = useSelector((state) => state.users.list);
+  const usersCount = users.length;
+
+  const customers = React.useMemo(() => {
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('verdan_crud_customer') : null;
+    return saved ? JSON.parse(saved) : [];
+  }, []);
+
+  const workers = React.useMemo(() => {
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('verdan_crud_worker') : null;
+    return saved ? JSON.parse(saved) : [];
+  }, []);
+
+  const bookings = React.useMemo(() => {
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('verdan_crud_booking') : null;
+    return saved ? JSON.parse(saved) : [];
+  }, []);
+
+  const transactions = React.useMemo(() => {
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('verdan_crud_transaction') : null;
+    return saved ? JSON.parse(saved) : [];
+  }, []);
+
+  const totalRevenue = React.useMemo(() => {
+    return transactions
+      .filter(t => String(t.status).toLowerCase() === 'paid')
+      .reduce((sum, t) => {
+        const amt = parseFloat(String(t.amount).replace(/[^0-9.]/g, '')) || 0;
+        return sum + amt;
+      }, 0);
+  }, [transactions]);
+
+  const monthlyRevenueData = React.useMemo(() => {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const revenueByMonth = {};
+    months.forEach(m => {
+      revenueByMonth[m] = 0;
+    });
+
+    transactions.forEach(t => {
+      if (String(t.status).toLowerCase() === 'paid' && t.date) {
+        const d = new Date(t.date);
+        if (!isNaN(d.getTime())) {
+          const monthName = months[d.getMonth()];
+          const amt = parseFloat(String(t.amount).replace(/[^0-9.]/g, '')) || 0;
+          revenueByMonth[monthName] += amt;
+        }
+      }
+    });
+
+    return months.map(m => ({
+      name: m,
+      revenue: revenueByMonth[m]
+    }));
+  }, [transactions]);
+
+  const serviceEarningsData = React.useMemo(() => {
+    const earningsByService = {};
+    bookings.forEach(b => {
+      if (String(b.status).toLowerCase() === 'completed' && b.service) {
+        const mainService = b.service.split('(')[0].trim();
+        const amt = parseFloat(String(b.amount).replace(/[^0-9.]/g, '')) || 0;
+        earningsByService[mainService] = (earningsByService[mainService] || 0) + amt;
+      }
+    });
+
+    return Object.keys(earningsByService).map(s => ({
+      name: s,
+      value: earningsByService[s]
+    }));
+  }, [bookings]);
+
+  const userPerformanceData = React.useMemo(() => {
+    return users.map((u, idx) => ({
+      name: u.name.split(' ')[0] + (u.name.split(' ')[1] ? ' ' + u.name.split(' ')[1][0] + '.' : ''),
+      tasks: (idx + 1) * 15 + 10,
+    }));
+  }, [users]);
 
   // Recent Booking Columns
   const bookingColumns = [
@@ -56,14 +130,6 @@ export const Dashboard = () => {
     }
   ];
 
-  const userPerformanceData = [
-    { name: 'Robert D.', tasks: 48 },
-    { name: 'Scarlett J.', tasks: 62 },
-    { name: 'Chris H.', tasks: 35 },
-    { name: 'Mark R.', tasks: 22 },
-    { name: 'Tom H.', tasks: 15 },
-  ];
-
   return (
     <div className="flex flex-col gap-6 text-left">
       <div>
@@ -75,7 +141,7 @@ export const Dashboard = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
         <StatCard 
           title="Total Customers" 
-          value="14,284" 
+          value={String(customers.length)} 
           icon={FiUsers} 
           trend="+12%" 
           description="from last month" 
@@ -83,7 +149,7 @@ export const Dashboard = () => {
         />
         <StatCard 
           title="Total Workers" 
-          value="892" 
+          value={String(workers.length)} 
           icon={FiActivity} 
           trend="+8%" 
           description="online listings" 
@@ -99,7 +165,7 @@ export const Dashboard = () => {
         />
         <StatCard 
           title="Total Bookings" 
-          value="4,821" 
+          value={String(bookings.length)} 
           icon={FiCalendar} 
           trend="+15%" 
           description="completed cycles" 
@@ -107,7 +173,7 @@ export const Dashboard = () => {
         />
         <StatCard 
           title="Pending Bookings" 
-          value="34" 
+          value={String(bookings.filter(b => String(b.status).toLowerCase() === 'pending').length)} 
           icon={FiClock} 
           trend="-5%" 
           trendType="down"
@@ -116,7 +182,7 @@ export const Dashboard = () => {
         />
         <StatCard 
           title="Completed Bookings" 
-          value="4,320" 
+          value={String(bookings.filter(b => String(b.status).toLowerCase() === 'completed').length)} 
           icon={FiCheckCircle} 
           trend="+18%" 
           description="satisfaction 98%" 
@@ -124,7 +190,7 @@ export const Dashboard = () => {
         />
         <StatCard 
           title="Cancelled Bookings" 
-          value="467" 
+          value={String(bookings.filter(b => String(b.status).toLowerCase() === 'cancelled').length)} 
           icon={FiXCircle} 
           trend="-2%" 
           trendType="down"
@@ -132,8 +198,8 @@ export const Dashboard = () => {
           delay={6}
         />
         <StatCard 
-          title="Today's Revenue" 
-          value="$1,450.00" 
+          title="Total Revenue" 
+          value={`₹${totalRevenue.toFixed(2)}`} 
           icon={FiDollarSign} 
           trend="+22%" 
           description="vs yesterday" 
@@ -148,7 +214,7 @@ export const Dashboard = () => {
             <h3 className="font-display font-semibold text-xs text-text-main uppercase tracking-wider">Revenue Trend</h3>
             <p className="text-[10px] text-muted-main">Monthly collection billing cycles.</p>
           </div>
-          <RevenueAreaChart data={CHART_REVENUE} />
+          <RevenueAreaChart data={monthlyRevenueData} />
         </div>
 
         <div className="p-5 border border-border-main rounded-xl bg-bg-card shadow-premium flex flex-col gap-4">
@@ -156,7 +222,7 @@ export const Dashboard = () => {
             <h3 className="font-display font-semibold text-xs text-text-main uppercase tracking-wider">Service Share</h3>
             <p className="text-[10px] text-muted-main">Earning distribution by service.</p>
           </div>
-          <ServiceEarningsChart data={CHART_SERVICE_EARNINGS} />
+          <ServiceEarningsChart data={serviceEarningsData} />
         </div>
       </div>
 
@@ -192,7 +258,7 @@ export const Dashboard = () => {
             <h3 className="font-display font-semibold text-xs text-text-main uppercase tracking-wider">Recent Bookings</h3>
             <p className="text-[10px] text-muted-main">Monitor active job bookings status.</p>
           </div>
-          <DataTable columns={bookingColumns} data={DUMMY_BOOKINGS.slice(0, 4)} searchPlaceholder="Filter bookings..." />
+          <DataTable columns={bookingColumns} data={bookings.slice(0, 4)} searchPlaceholder="Filter bookings..." />
         </div>
       </div>
 
@@ -201,7 +267,7 @@ export const Dashboard = () => {
           <h3 className="font-display font-semibold text-xs text-text-main uppercase tracking-wider">Recent Transactions</h3>
           <p className="text-[10px] text-muted-main">Audit incoming client customer transactions.</p>
         </div>
-        <DataTable columns={paymentColumns} data={DUMMY_CUSTOMER_PAYMENTS} searchPlaceholder="Search transactions..." />
+        <DataTable columns={paymentColumns} data={transactions.slice(0, 4)} searchPlaceholder="Search transactions..." />
       </div>
     </div>
   );

@@ -15,7 +15,7 @@ export const AppSettings = () => {
       companyName: 'Verdan Technologies Private Limited',
       companyAddress: '102, Pride Silicon Valley, Sector 6, HSR Layout, Bengaluru',
       commissionRate: '15%',
-      minPayout: '$20.00',
+      minPayout: '₹20.00',
       taxRate: '18%',
       gstin: '29ABCDE1234F1ZH',
       smsProvider: 'Twilio',

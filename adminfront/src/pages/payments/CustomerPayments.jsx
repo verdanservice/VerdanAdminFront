@@ -1,16 +1,27 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import CrudPage from '../../components/common/CrudPage';
-import { DUMMY_CUSTOMER_PAYMENTS, DUMMY_CUSTOMERS } from '../../data/dummyData';
 import * as Yup from 'yup';
+import customerService from '../../services/customer.service';
 
 export const CustomerPayments = () => {
+  const [customers, setCustomers] = useState([]);
+
+  useEffect(() => {
+    customerService.getCustomers().then(res => {
+      if (res.data && res.data.success && res.data.data) {
+        const list = res.data.data.map(c => `${c.firstName || ''} ${c.lastName || ''}`.trim());
+        setCustomers(list);
+      }
+    }).catch(() => {});
+  }, []);
+
   const fields = [
     { name: 'id', label: 'Transaction ID', type: 'text', validation: Yup.string().required('Required') },
     {
       name: 'customer',
       label: 'Customer Name',
       type: 'select',
-      options: DUMMY_CUSTOMERS.map(c => ({ value: c.name, label: c.name })),
+      options: customers.map(name => ({ value: name, label: name })),
       validation: Yup.string().required('Customer name is required'),
     },
     { name: 'bookingId', label: 'Booking ID', type: 'text', validation: Yup.string().required('Required') },
@@ -35,7 +46,7 @@ export const CustomerPayments = () => {
     <CrudPage
       title="Customer Payments Ledger"
       entityName="Transaction"
-      initialData={DUMMY_CUSTOMER_PAYMENTS}
+      initialData={[]}
       fields={fields}
       searchPlaceholder="Search client payments..."
     />

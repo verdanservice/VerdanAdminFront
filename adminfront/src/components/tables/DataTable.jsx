@@ -35,14 +35,14 @@ export const DataTable = ({
 
   // Extract filter options dynamically from data
   const extractedStatuses = useMemo(() => {
-    const unique = new Set(data.map(item => item.status).filter(Boolean));
+    const unique = new Set(data.map(item => item && typeof item === 'object' ? item.status : null).filter(Boolean));
     return Array.from(unique);
   }, [data]);
 
   const extractedServices = useMemo(() => {
-    const hasService = data.some(item => 'service' in item);
+    const hasService = data.some(item => item && typeof item === 'object' && 'service' in item);
     if (!hasService) return [];
-    const unique = new Set(data.map(item => item.service).filter(Boolean));
+    const unique = new Set(data.map(item => item && typeof item === 'object' ? item.service : null).filter(Boolean));
     return Array.from(unique);
   }, [data]);
 
@@ -71,6 +71,17 @@ export const DataTable = ({
       });
     }
   }, [filterState.sortBy, gridApi]);
+
+  // Sync loading state with AG Grid API
+  useEffect(() => {
+    if (gridApi) {
+      if (loading) {
+        gridApi.showLoadingOverlay();
+      } else {
+        gridApi.hideOverlay();
+      }
+    }
+  }, [loading, gridApi]);
 
   // Apply filters locally (preserving backend-readiness structure)
   const filteredData = useMemo(() => {
@@ -122,6 +133,7 @@ export const DataTable = ({
   // Derived state to avoid setState-in-effect issues
   const totalRowCount = filteredData.length;
   const totalPages = Math.ceil(totalRowCount / pageSize) || 1;
+  const activePage = isNaN(currentPage) ? 0 : currentPage;
 
   const defaultColDef = useMemo(() => ({
     resizable: true,
@@ -257,8 +269,8 @@ export const DataTable = ({
         {/* 4. Custom Pagination Controls */}
         <div className="flex flex-col sm:flex-row gap-3 justify-between items-center px-1">
           <span className="text-xs text-muted-main font-semibold">
-            Showing {totalRowCount === 0 ? 0 : currentPage * pageSize + 1} to{' '}
-            {Math.min((currentPage + 1) * pageSize, totalRowCount)}{' '}
+            Showing {totalRowCount === 0 ? 0 : activePage * pageSize + 1} to{' '}
+            {Math.min((activePage + 1) * pageSize, totalRowCount)}{' '}
             of {totalRowCount} entries
           </span>
           <div className="flex items-center gap-2">
@@ -285,7 +297,7 @@ export const DataTable = ({
                 variant="outline"
                 size="sm"
                 onClick={() => gridApi && gridApi.paginationGoToFirstPage()}
-                disabled={currentPage === 0}
+                disabled={activePage === 0}
                 className="p-1.5 min-w-[32px] cursor-pointer"
               >
                 <FiChevronsLeft className="h-3.5 w-3.5" />
@@ -294,19 +306,19 @@ export const DataTable = ({
                 variant="outline"
                 size="sm"
                 onClick={() => gridApi && gridApi.paginationGoToPreviousPage()}
-                disabled={currentPage === 0}
+                disabled={activePage === 0}
                 className="p-1.5 min-w-[32px] cursor-pointer"
               >
                 <FiChevronLeft className="h-3.5 w-3.5" />
               </Button>
               <span className="text-xs font-semibold px-2 text-text-main select-none">
-                Page {currentPage + 1} of {totalPages}
+                Page {activePage + 1} of {totalPages}
               </span>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => gridApi && gridApi.paginationGoToNextPage()}
-                disabled={currentPage >= totalPages - 1}
+                disabled={activePage >= totalPages - 1}
                 className="p-1.5 min-w-[32px] cursor-pointer"
               >
                 <FiChevronRight className="h-3.5 w-3.5" />
@@ -315,7 +327,7 @@ export const DataTable = ({
                 variant="outline"
                 size="sm"
                 onClick={() => gridApi && gridApi.paginationGoToLastPage()}
-                disabled={currentPage >= totalPages - 1}
+                disabled={activePage >= totalPages - 1}
                 className="p-1.5 min-w-[32px] cursor-pointer"
               >
                 <FiChevronsRight className="h-3.5 w-3.5" />

@@ -82,6 +82,13 @@ const NotificationManagement = lazy(() => import('../pages/notifications/Notific
 
 // Settings Page
 const AppSettings = lazy(() => import('../pages/settings/AppSettings'));
+const ServiceControl = lazy(() => import('../pages/services/ServiceControl'));
+
+// Location Pages
+const CountryList = lazy(() => import('../pages/locations/CountryList'));
+const StateList = lazy(() => import('../pages/locations/StateList'));
+const CityList = lazy(() => import('../pages/locations/CityList'));
+const PincodeList = lazy(() => import('../pages/locations/PincodeList'));
 
 // Error Pages
 const Error401 = lazy(() => import('../pages/errors/Error401'));
@@ -155,49 +162,49 @@ export const AppRouter = () => {
           {/* Customers */}
           <Route path="customers">
             <Route path="list" element={<ProtectedRoute permission={PERMISSIONS.CUSTOMER_READ}><CustomerList /></ProtectedRoute>} />
-            <Route path="details" element={<ProtectedRoute permission={PERMISSIONS.CUSTOMER_READ}><CustomerDetails /></ProtectedRoute>} />
-            <Route path="bookings" element={<ProtectedRoute permission={PERMISSIONS.CUSTOMER_READ}><CustomerBookings /></ProtectedRoute>} />
-            <Route path="payments" element={<ProtectedRoute permission={PERMISSIONS.CUSTOMER_READ}><CustomerPayments /></ProtectedRoute>} />
+            {/* <Route path="details" element={<ProtectedRoute permission={PERMISSIONS.CUSTOMER_READ}><CustomerDetails /></ProtectedRoute>} /> */}
+            <Route path="bookings" element={<ProtectedRoute permission={PERMISSIONS.CUSTOMER_BOOKINGS}><CustomerBookings /></ProtectedRoute>} />
+            <Route path="payments" element={<ProtectedRoute permission={PERMISSIONS.CUSTOMER_PAYMENTS}><CustomerPayments /></ProtectedRoute>} />
           </Route>
-
+ 
           {/* Workers */}
           <Route path="workers">
             <Route path="list" element={<ProtectedRoute permission={PERMISSIONS.WORKER_READ}><WorkerList /></ProtectedRoute>} />
-            <Route path="details" element={<ProtectedRoute permission={PERMISSIONS.WORKER_READ}><WorkerDetails /></ProtectedRoute>} />
-            <Route path="payments" element={<ProtectedRoute permission={PERMISSIONS.WORKER_READ}><WorkerPayments /></ProtectedRoute>} />
-            <Route path="history" element={<ProtectedRoute permission={PERMISSIONS.WORKER_READ}><WorkerHistory /></ProtectedRoute>} />
-            <Route path="overview" element={<ProtectedRoute permission={PERMISSIONS.WORKER_READ}><WorkerOverview /></ProtectedRoute>} />
+            {/* <Route path="details" element={<ProtectedRoute permission={PERMISSIONS.WORKER_READ}><WorkerDetails /></ProtectedRoute>} /> */}
+            <Route path="payments" element={<ProtectedRoute permission={PERMISSIONS.WORKER_PAYMENTS}><WorkerPayments /></ProtectedRoute>} />
+            <Route path="history" element={<ProtectedRoute permission={PERMISSIONS.WORKER_HISTORY}><WorkerHistory /></ProtectedRoute>} />
+            <Route path="overview" element={<ProtectedRoute permission={PERMISSIONS.WORKER_OVERVIEW}><WorkerOverview /></ProtectedRoute>} />
           </Route>
-
+ 
           {/* Bookings */}
           <Route path="bookings">
-            <Route path="all" element={<ProtectedRoute permission={PERMISSIONS.BOOKING_READ}><AllBookings /></ProtectedRoute>} />
-            <Route path="pending" element={<ProtectedRoute permission={PERMISSIONS.BOOKING_READ}><PendingBookings /></ProtectedRoute>} />
-            <Route path="accepted" element={<ProtectedRoute permission={PERMISSIONS.BOOKING_READ}><AcceptedBookings /></ProtectedRoute>} />
-            <Route path="ongoing" element={<ProtectedRoute permission={PERMISSIONS.BOOKING_READ}><OngoingBookings /></ProtectedRoute>} />
-            <Route path="completed" element={<ProtectedRoute permission={PERMISSIONS.BOOKING_READ}><CompletedBookings /></ProtectedRoute>} />
-            <Route path="cancelled" element={<ProtectedRoute permission={PERMISSIONS.BOOKING_READ}><CancelledBookings /></ProtectedRoute>} />
-            <Route path="rescheduled" element={<ProtectedRoute permission={PERMISSIONS.BOOKING_READ}><RescheduleBookings /></ProtectedRoute>} />
+            <Route path="all" element={<ProtectedRoute permission={PERMISSIONS.BOOKING_ALL}><AllBookings /></ProtectedRoute>} />
+            <Route path="pending" element={<ProtectedRoute permission={PERMISSIONS.BOOKING_PENDING}><PendingBookings /></ProtectedRoute>} />
+            <Route path="accepted" element={<ProtectedRoute permission={PERMISSIONS.BOOKING_ACCEPTED}><AcceptedBookings /></ProtectedRoute>} />
+            <Route path="ongoing" element={<ProtectedRoute permission={PERMISSIONS.BOOKING_ONGOING}><OngoingBookings /></ProtectedRoute>} />
+            <Route path="completed" element={<ProtectedRoute permission={PERMISSIONS.BOOKING_COMPLETED}><CompletedBookings /></ProtectedRoute>} />
+            <Route path="cancelled" element={<ProtectedRoute permission={PERMISSIONS.BOOKING_CANCELLED}><CancelledBookings /></ProtectedRoute>} />
+            <Route path="rescheduled" element={<ProtectedRoute permission={PERMISSIONS.BOOKING_RESCHEDULED}><RescheduleBookings /></ProtectedRoute>} />
           </Route>
-
+ 
           {/* Payments */}
           <Route path="payments">
-            <Route path="customers" element={<ProtectedRoute permission={PERMISSIONS.PAYMENT_READ}><PayCustomerPayments /></ProtectedRoute>} />
-            <Route path="workers" element={<ProtectedRoute permission={PERMISSIONS.PAYMENT_READ}><PayWorkerPayments /></ProtectedRoute>} />
-            <Route path="settlements" element={<ProtectedRoute permission={PERMISSIONS.PAYMENT_READ}><PendingSettlements /></ProtectedRoute>} />
-            <Route path="refunds" element={<ProtectedRoute permission={PERMISSIONS.PAYMENT_READ}><Refunds /></ProtectedRoute>} />
+            <Route path="customers" element={<ProtectedRoute permission={PERMISSIONS.PAYMENT_CUSTOMERS}><PayCustomerPayments /></ProtectedRoute>} />
+            <Route path="workers" element={<ProtectedRoute permission={PERMISSIONS.PAYMENT_WORKERS}><PayWorkerPayments /></ProtectedRoute>} />
+            <Route path="settlements" element={<ProtectedRoute permission={PERMISSIONS.PAYMENT_SETTLEMENTS}><PendingSettlements /></ProtectedRoute>} />
+            <Route path="refunds" element={<ProtectedRoute permission={PERMISSIONS.PAYMENT_REFUNDS}><Refunds /></ProtectedRoute>} />
           </Route>
-
+ 
           {/* Reports */}
           <Route path="reports">
-            <Route path="revenue" element={<ProtectedRoute permission={PERMISSIONS.REPORTS_VIEW}><RevenueReport /></ProtectedRoute>} />
-            <Route path="booking" element={<ProtectedRoute permission={PERMISSIONS.REPORTS_VIEW}><BookingReport /></ProtectedRoute>} />
-            <Route path="customer" element={<ProtectedRoute permission={PERMISSIONS.REPORTS_VIEW}><CustomerReport /></ProtectedRoute>} />
-            <Route path="worker" element={<ProtectedRoute permission={PERMISSIONS.REPORTS_VIEW}><WorkerReport /></ProtectedRoute>} />
-            <Route path="gst" element={<ProtectedRoute permission={PERMISSIONS.REPORTS_VIEW}><GSTReport /></ProtectedRoute>} />
-            <Route path="payment" element={<ProtectedRoute permission={PERMISSIONS.REPORTS_VIEW}><PaymentReport /></ProtectedRoute>} />
+            <Route path="revenue" element={<ProtectedRoute permission={PERMISSIONS.REPORT_REVENUE}><RevenueReport /></ProtectedRoute>} />
+            <Route path="booking" element={<ProtectedRoute permission={PERMISSIONS.REPORT_BOOKING}><BookingReport /></ProtectedRoute>} />
+            <Route path="customer" element={<ProtectedRoute permission={PERMISSIONS.REPORT_CUSTOMER}><CustomerReport /></ProtectedRoute>} />
+            <Route path="worker" element={<ProtectedRoute permission={PERMISSIONS.REPORT_WORKER}><WorkerReport /></ProtectedRoute>} />
+            <Route path="gst" element={<ProtectedRoute permission={PERMISSIONS.REPORT_GST}><GSTReport /></ProtectedRoute>} />
+            <Route path="payment" element={<ProtectedRoute permission={PERMISSIONS.REPORT_PAYMENT}><PaymentReport /></ProtectedRoute>} />
           </Route>
-
+ 
           {/* Banners */}
           <Route path="banners">
             <Route path="home" element={<ProtectedRoute permission={PERMISSIONS.BANNER_MANAGE}><HomeBanner /></ProtectedRoute>} />
@@ -206,9 +213,22 @@ export const AppRouter = () => {
           </Route>
           <Route path="coupons" element={<ProtectedRoute permission={PERMISSIONS.COUPON_MANAGE}><CouponManagement /></ProtectedRoute>} />
           <Route path="notifications" element={<ProtectedRoute permission={PERMISSIONS.NOTIFICATION_SEND}><NotificationManagement /></ProtectedRoute>} />
+ 
+          {/* Settings */}
+          <Route path="locations">
+            <Route path="countries" element={<ProtectedRoute permission={PERMISSIONS.LOCATION_MANAGE}><CountryList /></ProtectedRoute>} />
+            <Route path="states" element={<ProtectedRoute permission={PERMISSIONS.LOCATION_MANAGE}><StateList /></ProtectedRoute>} />
+            <Route path="cities" element={<ProtectedRoute permission={PERMISSIONS.LOCATION_MANAGE}><CityList /></ProtectedRoute>} />
+            <Route path="pincodes" element={<ProtectedRoute permission={PERMISSIONS.LOCATION_MANAGE}><PincodeList /></ProtectedRoute>} />
+          </Route>
 
           {/* Settings */}
           <Route path="settings" element={<ProtectedRoute permission={PERMISSIONS.SETTINGS_VIEW}><AppSettings /></ProtectedRoute>} />
+ 
+          {/* Service Control */}
+          <Route path="services">
+            <Route path="control" element={<ProtectedRoute permission={PERMISSIONS.SERVICE_CONTROL_MANAGE}><ServiceControl /></ProtectedRoute>} />
+          </Route>
         </Route>
 
         <Route path="/401" element={<Error401 />} />

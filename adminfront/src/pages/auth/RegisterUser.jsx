@@ -3,6 +3,7 @@ import { useForm } from 'react-hook-form';
 import { yupResolver } from '@hookform/resolvers/yup';
 import * as Yup from 'yup';
 import { useNavigate, Link } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import toast from 'react-hot-toast';
 import { ROLES } from '../../constants/roles';
 import authService from '../../services/auth.service';
@@ -26,6 +27,7 @@ const REGISTER_USER_SCHEMA = Yup.object().shape({
 
 export const RegisterUser = () => {
   const navigate = useNavigate();
+  const roles = useSelector((state) => state.roles.rolesList);
   
   const {
     register,
@@ -67,7 +69,7 @@ export const RegisterUser = () => {
         <Select
           label="Role Type"
           error={errors.role?.message}
-          options={Object.values(ROLES).filter(r => r !== 'Super Admin').map(r => ({ value: r, label: r }))}
+          options={roles.map(r => ({ value: r.name, label: r.name }))}
           placeholder="Select Role"
           {...register('role')}
         />

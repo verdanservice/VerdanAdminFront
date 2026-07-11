@@ -1,13 +1,13 @@
 import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
-  user: JSON.parse(localStorage.getItem('admin_user')) || {
-    name: 'Alex Mercer',
-    email: 'alex.mercer@verdan.com',
+  user: localStorage.getItem('admin_auth') === 'true' ? (JSON.parse(localStorage.getItem('admin_user')) || {
+    name: 'Super Admin',
+    email: 'verdan@admin.com',
     avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=100',
-  },
-  role: localStorage.getItem('admin_role') || 'Super Admin', // 'Super Admin', 'Admin', 'Manager'
-  isAuthenticated: localStorage.getItem('admin_auth') !== 'false', // Default to true if not explicitly false (for dev convenience)
+  }) : null,
+  role: localStorage.getItem('admin_auth') === 'true' ? (localStorage.getItem('admin_role') || 'Super Admin') : null,
+  isAuthenticated: localStorage.getItem('admin_auth') === 'true',
 };
 
 const authSlice = createSlice({

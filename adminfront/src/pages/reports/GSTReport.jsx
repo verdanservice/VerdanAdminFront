@@ -6,6 +6,57 @@ import toast from 'react-hot-toast';
 import { FiDownload } from 'react-icons/fi';
 
 export const GSTReport = () => {
+  const transactions = React.useMemo(() => {
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('verdan_crud_transaction') : null;
+    return saved ? JSON.parse(saved) : [];
+  }, []);
+
+  const gstReportData = React.useMemo(() => {
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const groups = {};
+
+    transactions.forEach(t => {
+      if (String(t.status).toLowerCase() === 'paid' && t.date) {
+        const d = new Date(t.date);
+        if (!isNaN(d.getTime())) {
+          const monthYear = `${months[d.getMonth()]} ${d.getFullYear()}`;
+          const amt = parseFloat(String(t.amount).replace(/[^0-9.]/g, '')) || 0;
+          groups[monthYear] = (groups[monthYear] || 0) + amt;
+        }
+      }
+    });
+
+    const list = Object.keys(groups).map(monthYear => {
+      const taxable = groups[monthYear];
+      const sgst = taxable * 0.09;
+      const cgst = taxable * 0.09;
+      const totalGst = taxable * 0.18;
+
+      return {
+        month: monthYear,
+        taxable: `₹${taxable.toFixed(2)}`,
+        sgst: `₹${sgst.toFixed(2)}`,
+        cgst: `₹${cgst.toFixed(2)}`,
+        totalGst: `₹${totalGst.toFixed(2)}`,
+        rawTotalGst: totalGst,
+        rawMonthShort: monthYear.split(' ')[0]
+      };
+    });
+
+    list.sort((a, b) => new Date(b.month) - new Date(a.month));
+    return list;
+  }, [transactions]);
+
+  const chartData = React.useMemo(() => {
+    return [...gstReportData]
+      .reverse()
+      .slice(-6)
+      .map(item => ({
+        name: item.rawMonthShort,
+        bookings: parseFloat(item.rawTotalGst.toFixed(2))
+      }));
+  }, [gstReportData]);
+
   const columns = [
     { header: 'Filing Month', accessorKey: 'month' },
     { header: 'Taxable Sales Net', accessorKey: 'taxable' },
@@ -17,18 +68,6 @@ export const GSTReport = () => {
   const handleExport = () => {
     toast.success('GST tax logs exported!');
   };
-
-  const gstData = [
-    { month: 'June 2026', taxable: '$38,450.00', sgst: '$3,460.50', cgst: '$3,460.50', totalGst: '$6,921.00' },
-    { month: 'May 2026', taxable: '$32,100.00', sgst: '$2,889.00', cgst: '$2,889.00', totalGst: '$5,778.00' },
-    { month: 'April 2026', taxable: '$28,400.00', sgst: '$2,556.00', cgst: '$2,556.00', totalGst: '$5,112.00' },
-  ];
-
-  const chartData = [
-    { name: 'Apr', bookings: 5112 },
-    { name: 'May', bookings: 5778 },
-    { name: 'Jun', bookings: 6921 },
-  ];
 
   return (
     <div className="flex flex-col gap-6 text-left">
@@ -43,11 +82,11 @@ export const GSTReport = () => {
       </div>
 
       <div className="p-5 border border-border-main rounded-xl bg-bg-card shadow-premium">
-        <h3 className="text-xs font-bold text-text-main mb-4 uppercase tracking-wider">GST Tax Invoiced ($)</h3>
+        <h3 className="text-xs font-bold text-text-main mb-4 uppercase tracking-wider">GST Tax Invoiced (₹)</h3>
         <BookingBarChart data={chartData} />
       </div>
 
-      <DataTable columns={columns} data={gstData} searchPlaceholder="Search tax filings..." />
+      <DataTable columns={columns} data={gstReportData} searchPlaceholder="Search tax filings..." />
     </div>
   );
 };

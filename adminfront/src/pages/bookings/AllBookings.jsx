@@ -21,7 +21,7 @@ export const AllBookings = () => {
       validation: Yup.string().required('Worker is required'),
     },
     { name: 'service', label: 'Service Detail', type: 'text', placeholder: 'e.g. Electrician (Wiring Repair)', validation: Yup.string().required('Service is required') },
-    { name: 'amount', label: 'Amount Charged', type: 'text', placeholder: 'e.g. $45.00', validation: Yup.string().required('Amount is required') },
+    { name: 'amount', label: 'Amount Charged', type: 'text', placeholder: 'e.g. ₹45.00', validation: Yup.string().required('Amount is required') },
     { name: 'date', label: 'Booking Date', type: 'text', placeholder: 'YYYY-MM-DD', defaultValue: '2026-06-28', validation: Yup.string().required('Date is required') },
     {
       name: 'status',

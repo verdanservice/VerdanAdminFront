@@ -21,10 +21,22 @@ export const { setUserPermissions, clearUserPermissions } = permissionSlice.acti
 
 // Selector helper to check dynamic user access rights
 export const selectHasPermission = (state, permission) => {
-  const { role, isAuthenticated } = state.auth;
+  const { role, isAuthenticated, user } = state.auth;
   if (!isAuthenticated) return false;
-  if (role === 'Super Admin') return true; // Super Admin bypasses all checks
-  if (!permission) return true; // Default standard resource
+  
+  // Super Admin role or Super Admin user always has full access
+  if (
+    role === 'Super Admin' || 
+    (user && (
+      (user.email || '').toLowerCase() === 'verdan@admin.com' || 
+      user.name === 'Super Admin' || 
+      user.role === 'Super Admin'
+    ))
+  ) {
+    return true;
+  }
+  
+  if (!permission) return true;
   
   const activePermissions = state.roles.rolePermissions[role] || [];
   return activePermissions.includes(permission);

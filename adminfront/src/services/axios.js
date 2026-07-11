@@ -1,7 +1,17 @@
 import axios from 'axios';
 
+const getBaseURL = () => {
+  if (typeof window !== 'undefined') {
+    const hostname = window.location.hostname;
+    if (hostname === 'localhost' || hostname === '127.0.0.1') {
+      return import.meta.env.VITE_API_URL || 'https://localhost:44311/api';
+    }
+  }
+  return import.meta.env.VITE_API_URL || 'https://api.verdan.com/api/v1';
+};
+
 const apiInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'https://api.verdan.com/api/v1',
+  baseURL: getBaseURL(),
   headers: {
     'Content-Type': 'application/json',
   },
@@ -22,23 +32,8 @@ apiInstance.interceptors.request.use(
 apiInstance.interceptors.response.use(
   (response) => response,
   async (error) => {
-    const originalRequest = error.config;
-    if (error.response && error.response.status === 401 && !originalRequest._retry) {
-      originalRequest._retry = true;
-      try {
-        const refreshToken = localStorage.getItem('admin_refresh_token');
-        if (refreshToken) {
-          // Mock refreshing token API
-          const mockNewToken = 'mock_new_access_token_' + Date.now();
-          localStorage.setItem('admin_token', mockNewToken);
-          originalRequest.headers.Authorization = `Bearer ${mockNewToken}`;
-          return apiInstance(originalRequest);
-        }
-      } catch (err) {
-        console.error('Session refresh failed', err);
-      }
-      
-      // Cleanup expired keys
+    if (error.response && error.response.status === 401) {
+      // Clear all auth metadata and force a login refresh
       localStorage.removeItem('admin_token');
       localStorage.removeItem('admin_refresh_token');
       localStorage.removeItem('admin_auth');

@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { FiPlus, FiEdit, FiTrash2, FiShield } from 'react-icons/fi';
 import toast from 'react-hot-toast';
-import { addRole, deleteRole, updateRole } from '../../store/slices/roleSlice';
+import { setRoles, addRole, deleteRole, updateRole } from '../../store/slices/roleSlice';
+import roleService from '../../services/role.service';
 import DataTable from '../../components/tables/DataTable';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
@@ -26,6 +27,28 @@ export const RoleList = () => {
   const [roleDesc, setRoleDesc] = useState('');
   const [deleteName, setDeleteName] = useState(null);
 
+  // Load roles from database on mount
+  useEffect(() => {
+    const fetchRoles = async () => {
+      try {
+        const response = await roleService.getRoles();
+        if (response.data && response.data.success) {
+          const backendRoles = response.data.data
+            .map(r => ({
+              id: r.id,
+              name: r.roleName,
+              description: r.description || '',
+              status: 'Active'
+            }));
+          dispatch(setRoles(backendRoles));
+        }
+      } catch (err) {
+        console.error('Failed to fetch roles from database', err);
+      }
+    };
+    fetchRoles();
+  }, [dispatch]);
+
   const handleOpenAdd = () => {
     setIsEditing(false);
     setRoleName('');
@@ -41,33 +64,90 @@ export const RoleList = () => {
     setIsOpen(true);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!roleName) {
       toast.error('Role name is required!');
       return;
     }
+    const normalizedInput = roleName.toLowerCase().replace(/\s+/g, '');
+    if (normalizedInput === 'superadmin') {
+      toast.error('Cannot create or edit a role with the name Super Admin!');
+      return;
+    }
     if (isEditing) {
-      dispatch(updateRole({ originalName, name: roleName, description: roleDesc }));
-      toast.success('Role description saved!');
+      if (roleName.toLowerCase() !== originalName.toLowerCase()) {
+        if (roles.find(r => r.name.toLowerCase() === roleName.toLowerCase())) {
+          toast.error('Role already exists!');
+          return;
+        }
+      }
+      const roleObj = roles.find(r => r.name === originalName);
+      if (roleObj && roleObj.id) {
+        try {
+          const response = await roleService.updateRole(roleObj.id, { name: roleName, description: roleDesc });
+          if (response.data && response.data.success) {
+            dispatch(updateRole({ originalName, name: roleName, description: roleDesc }));
+            toast.success('Role details updated in database!');
+          } else {
+            toast.error(response.data?.message || 'Failed to update role.');
+          }
+        } catch (err) {
+          console.error(err);
+          const msg = err.message === 'Network Error' ? 'Network Error: Please make sure your backend C# server is running on port 5137!' : 'Failed to update role.';
+          toast.error(msg);
+        }
+      } else {
+        dispatch(updateRole({ originalName, name: roleName, description: roleDesc }));
+        toast.success('Role description saved!');
+      }
     } else {
       if (roles.find(r => r.name.toLowerCase() === roleName.toLowerCase())) {
         toast.error('Role already exists!');
         return;
       }
-      dispatch(addRole({ name: roleName, description: roleDesc }));
-      toast.success('New role registered!');
+      try {
+        const response = await roleService.createRole({ name: roleName, description: roleDesc });
+        if (response.data && response.data.success) {
+          const newRoleId = response.data.data;
+          dispatch(addRole({ id: newRoleId, name: roleName, description: roleDesc }));
+          toast.success('New role registered in database!');
+        } else {
+          toast.error(response.data?.message || 'Failed to register role.');
+        }
+      } catch (err) {
+        console.error(err);
+        const msg = err.message === 'Network Error' ? 'Network Error: Please make sure your backend C# server is running on port 5137!' : 'Failed to register role.';
+        toast.error(msg);
+      }
     }
     setIsOpen(false);
   };
 
-  const handleDelete = () => {
+  const handleDelete = async () => {
     if (deleteName === 'Super Admin') {
       toast.error('Cannot remove Super Admin role!');
       setDeleteName(null);
       return;
     }
-    dispatch(deleteRole(deleteName));
-    toast.success('Role deleted successfully!');
+    const roleObj = roles.find(r => r.name === deleteName);
+    if (roleObj && roleObj.id) {
+      try {
+        const response = await roleService.deleteRole(roleObj.id);
+        if (response.data && response.data.success) {
+          dispatch(deleteRole(deleteName));
+          toast.success('Role deleted from database successfully!');
+        } else {
+          toast.error(response.data?.message || 'Failed to delete role.');
+        }
+      } catch (err) {
+        console.error(err);
+        const msg = err.message === 'Network Error' ? 'Network Error: Please make sure your backend C# server is running on port 5137!' : 'Failed to delete role.';
+        toast.error(msg);
+      }
+    } else {
+      dispatch(deleteRole(deleteName));
+      toast.success('Role deleted successfully!');
+    }
     setDeleteName(null);
   };
 
@@ -84,6 +164,10 @@ export const RoleList = () => {
       id: 'actions',
       cell: (info) => {
         const row = info.row.original;
+        const isSuperAdmin = row.name.toLowerCase().replace(/\s+/g, '') === 'superadmin';
+        if (isSuperAdmin) {
+          return <Badge variant="success">System Protected</Badge>;
+        }
         return (
           <div className="flex gap-1.5">
             <button

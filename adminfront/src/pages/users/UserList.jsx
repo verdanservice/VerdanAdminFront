@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { FiEdit, FiTrash2, FiKey, FiEye, FiUserCheck, FiUserPlus } from 'react-icons/fi';
 import toast from 'react-hot-toast';
-import { deleteUser, updateStatus, resetPassword } from '../../store/slices/userSlice';
+import { setUsers, deleteUser, updateStatus, resetPassword } from '../../store/slices/userSlice';
+import userService from '../../services/user.service';
 import DataTable from '../../components/tables/DataTable';
 import Button from '../../components/ui/Button';
 import Badge from '../../components/ui/Badge';
@@ -12,11 +13,19 @@ import Drawer from '../../components/ui/Drawer';
 import Modal from '../../components/ui/Modal';
 import Input from '../../components/ui/Input';
 import CreateUser from './CreateUser';
+import EditUser from './EditUser';
+import { selectHasPermission } from '../../store/slices/permissionSlice';
+import { PERMISSIONS } from '../../constants/permissions';
 
 export const UserList = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const users = useSelector((state) => state.users.list);
+  const storeState = useSelector((state) => state);
+  const users = storeState.users.list;
+
+  const canCreate = selectHasPermission(storeState, PERMISSIONS.USER_CREATE);
+  const canUpdate = selectHasPermission(storeState, PERMISSIONS.USER_UPDATE);
+  const canDelete = selectHasPermission(storeState, PERMISSIONS.USER_DELETE);
 
   // Modal / Drawer states
   const [selectedUser, setSelectedUser] = useState(null);
@@ -28,21 +37,94 @@ export const UserList = () => {
 
   const [deleteId, setDeleteId] = useState(null);
   const [statusUser, setStatusUser] = useState(null);
+  const [editingUser, setEditingUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  // Fetch users from database on mount
+  useEffect(() => {
+    const fetchUsers = async () => {
+      setLoading(true);
+      try {
+        const response = await userService.getAllUsers();
+        if (response.data && response.data.success) {
+          const backendUsers = response.data.data.map(u => ({
+            id: u.id,
+            name: `${u.firstName || ''} ${u.lastName || ''}`.trim() || 'User',
+            email: u.email,
+            phone: u.phoneNo,
+            role: u.roleName || 'Admin',
+            status: 'Active',
+            address: u.address || '',
+            stateId: u.stateId,
+            stateName: u.stateName,
+            cityId: u.cityId,
+            cityName: u.cityName,
+            pincodeId: u.pincodeId,
+            pincodeNumber: u.pincodeNumber,
+            gender: u.gender,
+            dob: u.dob ? u.dob.split('T')[0] : '',
+            profilePicture: u.profilePicture
+          }));
+          dispatch(setUsers(backendUsers));
+        }
+      } catch (err) {
+        console.error('Failed to load users from database', err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchUsers();
+  }, [dispatch]);
 
   const handleOpenDrawer = (usr) => {
     setSelectedUser(usr);
     setIsDrawerOpen(true);
   };
 
-  const handleConfirmDelete = () => {
-    dispatch(deleteUser(deleteId));
-    toast.success('User record deleted!');
+  const handleConfirmDelete = async () => {
+    try {
+      const response = await userService.deleteUser(deleteId);
+      if (response.data && response.data.success) {
+        dispatch(deleteUser(deleteId));
+        toast.success('User record deleted from database successfully!');
+      } else {
+        toast.error(response.data?.message || 'Failed to delete user.');
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to delete user.');
+    }
     setDeleteId(null);
   };
 
-  const handleStatusChange = (usr, newStatus) => {
-    dispatch(updateStatus({ id: usr.id, status: newStatus }));
-    toast.success(`${usr.name}'s status changed to ${newStatus}!`);
+  const handleStatusChange = async (usr, newStatus) => {
+    try {
+      const response = await userService.updateUser(usr.id, {
+        name: usr.name,
+        username: usr.username || usr.email,
+        email: usr.email,
+        phone: usr.phone,
+        department: usr.department || 'Admin',
+        role: usr.role,
+        status: newStatus,
+        address: usr.address || '',
+        stateId: usr.stateId,
+        cityId: usr.cityId,
+        pincodeId: usr.pincodeId,
+        gender: usr.gender,
+        dob: usr.dob,
+        profilePicture: usr.profilePicture
+      });
+      if (response.data && response.data.success) {
+        dispatch(updateStatus({ id: usr.id, status: newStatus }));
+        toast.success(`${usr.name}'s status changed to ${newStatus}!`);
+      } else {
+        toast.error('Failed to update status.');
+      }
+    } catch (err) {
+      console.error(err);
+      toast.error('Failed to update status.');
+    }
     setStatusUser(null);
   };
 
@@ -77,6 +159,7 @@ export const UserList = () => {
       id: 'actions',
       cell: (info) => {
         const row = info.row.original;
+        const isSuperAdmin = row.role === 'Super Admin';
         return (
           <div className="flex gap-1.5">
             <button
@@ -86,45 +169,55 @@ export const UserList = () => {
             >
               <FiEye className="h-4 w-4" />
             </button>
-            <button
-              onClick={() => navigate(`/users/edit/${row.id}`)}
-              className="p-1.5 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/20 rounded-lg transition-colors cursor-pointer"
-              title="Edit Profile"
-            >
-              <FiEdit className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => setResetPassUser(row)}
-              className="p-1.5 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/20 rounded-lg transition-colors cursor-pointer"
-              title="Reset Credentials Password"
-            >
-              <FiKey className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => setStatusUser(row)}
-              className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 rounded-lg transition-colors cursor-pointer"
-              title="Change Account Status"
-            >
-              <FiUserCheck className="h-4 w-4" />
-            </button>
-            <button
-              onClick={() => setDeleteId(row.id)}
-              className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-lg transition-colors cursor-pointer"
-              title="Remove User"
-            >
-              <FiTrash2 className="h-4 w-4" />
-            </button>
+            {!isSuperAdmin && (
+              <>
+                {canUpdate && (
+                  <>
+                    <button
+                      onClick={() => setEditingUser(row)}
+                      className="p-1.5 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/20 rounded-lg transition-colors cursor-pointer"
+                      title="Edit Profile"
+                    >
+                      <FiEdit className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => setResetPassUser(row)}
+                      className="p-1.5 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/20 rounded-lg transition-colors cursor-pointer"
+                      title="Reset Credentials Password"
+                    >
+                      <FiKey className="h-4 w-4" />
+                    </button>
+                    <button
+                      onClick={() => setStatusUser(row)}
+                      className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 rounded-lg transition-colors cursor-pointer"
+                      title="Change Account Status"
+                    >
+                      <FiUserCheck className="h-4 w-4" />
+                    </button>
+                  </>
+                )}
+                {canDelete && (
+                  <button
+                    onClick={() => setDeleteId(row.id)}
+                    className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-lg transition-colors cursor-pointer"
+                    title="Remove User"
+                  >
+                    <FiTrash2 className="h-4 w-4" />
+                  </button>
+                )}
+              </>
+            )}
           </div>
         );
       }
     }
   ];
 
-  const headerActionButton = (
+  const headerActionButton = canCreate ? (
     <Button variant="primary" size="sm" onClick={() => setIsCreateModalOpen(true)} className="cursor-pointer">
       <FiUserPlus className="mr-1.5 h-4 w-4" /> Add User
     </Button>
-  );
+  ) : null;
 
   return (
     <div className="flex flex-col gap-6 text-left">
@@ -134,6 +227,7 @@ export const UserList = () => {
         actions={headerActionButton}
         columns={columns}
         data={users}
+        loading={loading}
         searchPlaceholder="Search users by name, role or department..."
       />
 
@@ -237,6 +331,17 @@ export const UserList = () => {
       {/* Create User Modal */}
       <Modal isOpen={isCreateModalOpen} onClose={() => setIsCreateModalOpen(false)} title="Add User" size="lg">
         <CreateUser isModal={true} onClose={() => setIsCreateModalOpen(false)} />
+      </Modal>
+
+      {/* Edit User Modal */}
+      <Modal isOpen={editingUser !== null} onClose={() => setEditingUser(null)} title="Edit User Profile" size="lg">
+        {editingUser && (
+          <EditUser 
+            isModal={true} 
+            userId={editingUser.id} 
+            onClose={() => setEditingUser(null)} 
+          />
+        )}
       </Modal>
     </div>
   );

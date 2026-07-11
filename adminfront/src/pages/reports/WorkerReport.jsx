@@ -1,12 +1,23 @@
 import React from 'react';
 import DataTable from '../../components/tables/DataTable';
 import { BookingBarChart } from '../../components/charts/DashboardCharts';
-import { DUMMY_WORKERS } from '../../data/dummyData';
 import Button from '../../components/ui/Button';
 import toast from 'react-hot-toast';
 import { FiDownload } from 'react-icons/fi';
 
 export const WorkerReport = () => {
+  const workers = React.useMemo(() => {
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('verdan_crud_worker') : null;
+    return saved ? JSON.parse(saved) : [];
+  }, []);
+
+  const chartData = React.useMemo(() => {
+    return workers.map(w => ({
+      name: w.name ? w.name.split(' ')[0] : 'Worker',
+      bookings: w.totalEarnings ? parseFloat(String(w.totalEarnings).replace(/[^0-9.-]+/g, "")) || 0 : 0,
+    }));
+  }, [workers]);
+
   const columns = [
     { header: 'Partner Name', accessorKey: 'name' },
     { header: 'Specialty Specialist', accessorKey: 'service' },
@@ -18,11 +29,6 @@ export const WorkerReport = () => {
   const handleExport = () => {
     toast.success('Worker wise performance report exported!');
   };
-
-  const chartData = DUMMY_WORKERS.map(w => ({
-    name: w.name.split(' ')[0],
-    bookings: parseFloat(w.totalEarnings.replace(/[^0-9.-]+/g,"")),
-  }));
 
   return (
     <div className="flex flex-col gap-6 text-left">
@@ -37,11 +43,11 @@ export const WorkerReport = () => {
       </div>
 
       <div className="p-5 border border-border-main rounded-xl bg-bg-card shadow-premium">
-        <h3 className="text-xs font-bold text-text-main mb-4 uppercase tracking-wider">Worker Payout Shares ($)</h3>
+        <h3 className="text-xs font-bold text-text-main mb-4 uppercase tracking-wider">Worker Payout Shares (₹)</h3>
         <BookingBarChart data={chartData} />
       </div>
 
-      <DataTable columns={columns} data={DUMMY_WORKERS} searchPlaceholder="Search worker reports..." />
+      <DataTable columns={columns} data={workers} searchPlaceholder="Search worker reports..." />
     </div>
   );
 };

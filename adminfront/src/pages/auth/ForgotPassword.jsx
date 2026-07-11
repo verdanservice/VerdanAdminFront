@@ -34,7 +34,7 @@ export const ForgotPassword = () => {
           label="Email Address"
           type="email"
           icon={FiMail}
-          placeholder="admin@verdan.com"
+          placeholder="verdan@admin.com"
           error={errors.email?.message}
           {...register('email')}
         />

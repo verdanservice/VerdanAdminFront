@@ -1,12 +1,40 @@
 import React from 'react';
 import DataTable from '../../components/tables/DataTable';
 import { BookingBarChart } from '../../components/charts/DashboardCharts';
-import { DUMMY_BOOKINGS, CHART_BOOKINGS } from '../../data/dummyData';
 import Button from '../../components/ui/Button';
 import toast from 'react-hot-toast';
 import { FiDownload } from 'react-icons/fi';
 
 export const BookingReport = () => {
+  const bookings = React.useMemo(() => {
+    const saved = typeof window !== 'undefined' ? localStorage.getItem('verdan_crud_booking') : null;
+    return saved ? JSON.parse(saved) : [];
+  }, []);
+
+  const weeklyBookingsData = React.useMemo(() => {
+    const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const bookingsByDay = {};
+    weekdays.forEach(d => {
+      bookingsByDay[d] = 0;
+    });
+
+    bookings.forEach(b => {
+      if (b.date) {
+        const d = new Date(b.date);
+        if (!isNaN(d.getTime())) {
+          const dayName = weekdays[d.getDay()];
+          bookingsByDay[dayName]++;
+        }
+      }
+    });
+
+    const orderedDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return orderedDays.map(dayName => ({
+      name: dayName,
+      bookings: bookingsByDay[dayName]
+    }));
+  }, [bookings]);
+
   const columns = [
     { header: 'Booking ID', accessorKey: 'id' },
     { header: 'Customer', accessorKey: 'customer' },
@@ -34,10 +62,10 @@ export const BookingReport = () => {
 
       <div className="p-5 border border-border-main rounded-xl bg-bg-card shadow-premium">
         <h3 className="text-xs font-bold text-text-main mb-4 uppercase tracking-wider">Booking Frequency Trend</h3>
-        <BookingBarChart data={CHART_BOOKINGS} />
+        <BookingBarChart data={weeklyBookingsData} />
       </div>
 
-      <DataTable columns={columns} data={DUMMY_BOOKINGS} searchPlaceholder="Search bookings..." />
+      <DataTable columns={columns} data={bookings} searchPlaceholder="Search bookings..." />
     </div>
   );
 };

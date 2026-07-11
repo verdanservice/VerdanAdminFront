@@ -110,15 +110,6 @@ export const Select = forwardRef(({
             transition={{ duration: 0.12 }}
             className="absolute z-50 left-0 right-0 top-[calc(100%+4px)] max-h-60 overflow-y-auto rounded-lg bg-bg-card border border-border-main shadow-premium p-1"
           >
-            {placeholder && (
-              <button
-                type="button"
-                onClick={() => handleSelectOption("")}
-                className="w-full text-left px-3 py-2 text-xs text-muted-main rounded-md hover:bg-bg-accent transition-colors cursor-pointer font-medium"
-              >
-                {placeholder}
-              </button>
-            )}
             {options.map((opt) => (
               <button
                 type="button"
