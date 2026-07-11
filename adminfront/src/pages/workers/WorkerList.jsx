@@ -72,6 +72,23 @@ export const WorkerList = () => {
     return workerService.updateWorker(id, payload);
   };
 
+  const handleCreate = async (data) => {
+    const nameParts = (data.name || '').trim().split(/\s+/);
+    const firstName = nameParts[0] || 'Worker';
+    const lastName = nameParts.slice(1).join(' ') || 'Partner';
+    const payload = {
+      worker: {
+        firstName,
+        lastName,
+        phoneNo: data.phone,
+        status: data.status,
+        specialtyService: data.service
+      },
+      password: 'password123'
+    };
+    return workerService.createWorker(payload);
+  };
+
   const handleDelete = async (id) => {
     return workerService.deleteWorker(id);
   };
@@ -84,8 +101,9 @@ export const WorkerList = () => {
       fields={fields}
       searchPlaceholder="Search workers by name or specialty..."
       renderDetails={(row) => <WorkerDetails workerId={row.id} showHeader={false} />}
-      showAddButton={false}
+      showAddButton={true}
       fetchData={fetchWorkers}
+      onCreate={handleCreate}
       onUpdate={handleUpdate}
       onDelete={handleDelete}
     />

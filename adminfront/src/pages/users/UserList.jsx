@@ -12,6 +12,8 @@ import ConfirmDialog from '../../components/ui/ConfirmDialog';
 import Drawer from '../../components/ui/Drawer';
 import Modal from '../../components/ui/Modal';
 import Input from '../../components/ui/Input';
+import Dropdown from '../../components/ui/Dropdown';
+import { FiMoreVertical } from 'react-icons/fi';
 import CreateUser from './CreateUser';
 import EditUser from './EditUser';
 import { selectHasPermission } from '../../store/slices/permissionSlice';
@@ -160,54 +162,34 @@ export const UserList = () => {
       cell: (info) => {
         const row = info.row.original;
         const isSuperAdmin = row.role === 'Super Admin';
+
+        const actionItems = [];
+        
+        actionItems.push({ label: 'View Details', icon: FiEye, onClick: () => handleOpenDrawer(row) });
+        
+        if (!isSuperAdmin) {
+          if (canUpdate) {
+            actionItems.push({ label: 'Edit', icon: FiEdit, onClick: () => setEditingUser(row) });
+            actionItems.push({ label: 'Reset Password', icon: FiKey, onClick: () => setResetPassUser(row) });
+            actionItems.push({ label: 'Change Status', icon: FiUserCheck, onClick: () => setStatusUser(row) });
+          }
+          if (canDelete) {
+            actionItems.push({ divider: true });
+            actionItems.push({ label: 'Delete', icon: FiTrash2, onClick: () => setDeleteId(row.id), danger: true });
+          }
+        }
+
         return (
-          <div className="flex gap-1.5">
-            <button
-              onClick={() => handleOpenDrawer(row)}
-              className="p-1.5 text-sky-600 hover:bg-sky-50 dark:hover:bg-sky-950/20 rounded-lg transition-colors cursor-pointer"
-              title="View Profile Details"
-            >
-              <FiEye className="h-4 w-4" />
-            </button>
-            {!isSuperAdmin && (
-              <>
-                {canUpdate && (
-                  <>
-                    <button
-                      onClick={() => setEditingUser(row)}
-                      className="p-1.5 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/20 rounded-lg transition-colors cursor-pointer"
-                      title="Edit Profile"
-                    >
-                      <FiEdit className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={() => setResetPassUser(row)}
-                      className="p-1.5 text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/20 rounded-lg transition-colors cursor-pointer"
-                      title="Reset Credentials Password"
-                    >
-                      <FiKey className="h-4 w-4" />
-                    </button>
-                    <button
-                      onClick={() => setStatusUser(row)}
-                      className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 rounded-lg transition-colors cursor-pointer"
-                      title="Change Account Status"
-                    >
-                      <FiUserCheck className="h-4 w-4" />
-                    </button>
-                  </>
-                )}
-                {canDelete && (
-                  <button
-                    onClick={() => setDeleteId(row.id)}
-                    className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-lg transition-colors cursor-pointer"
-                    title="Remove User"
-                  >
-                    <FiTrash2 className="h-4 w-4" />
-                  </button>
-                )}
-              </>
-            )}
-          </div>
+          <Dropdown
+            trigger={
+              <button className="p-1.5 hover:bg-bg-accent rounded-lg transition-colors flex items-center justify-center cursor-pointer">
+                <FiMoreVertical className="h-5 w-5 text-muted-main" />
+              </button>
+            }
+            items={actionItems}
+            align="right"
+            usePortal={true}
+          />
         );
       }
     }

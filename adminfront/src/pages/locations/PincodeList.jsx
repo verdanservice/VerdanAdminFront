@@ -15,18 +15,19 @@ export const PincodeList = () => {
   }, []);
 
   const fields = [
-    { 
-      name: 'pincodeNumber', 
-      label: 'Pincode Number', 
-      type: 'text', 
-      validation: Yup.string().required('Pincode is required') 
+    {
+      name: 'pincodeNumber',
+      label: 'Pincode Number',
+      type: 'text',
+      validation: Yup.string().required('Pincode is required')
     },
-    { 
-      name: 'cityId', 
-      label: 'City', 
-      type: 'select', 
+    {
+      name: 'cityId',
+      label: 'City',
+      type: 'select',
       options: cities.length > 0 ? cities : [{ value: '', label: 'Loading...' }],
-      validation: Yup.string().required('City is required') 
+      validation: Yup.string().required('City is required'),
+      renderCell: (val, row) => row.cityName || val
     },
   ];
 

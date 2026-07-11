@@ -9,13 +9,13 @@ export const customerService = {
     return apiInstance.get(ENDPOINTS.CUSTOMER_DETAILS(id));
   },
   createCustomer: async (data) => {
-    return apiInstance.post(ENDPOINTS.CUSTOMERS, data);
+    return apiInstance.post(ENDPOINTS.CUSTOMER_INSERT, data);
   },
   updateCustomer: async (id, data) => {
-    return apiInstance.put(ENDPOINTS.CUSTOMER_DETAILS(id), data);
+    return apiInstance.put(ENDPOINTS.CUSTOMER_UPDATE(id), data);
   },
   deleteCustomer: async (id) => {
-    return apiInstance.delete(ENDPOINTS.CUSTOMER_DETAILS(id));
+    return apiInstance.delete(ENDPOINTS.CUSTOMER_DELETE(id));
   }
 };
 

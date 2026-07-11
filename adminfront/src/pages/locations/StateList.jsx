@@ -15,18 +15,19 @@ export const StateList = () => {
   }, []);
 
   const fields = [
-    { 
-      name: 'stateName', 
-      label: 'State Name', 
-      type: 'text', 
-      validation: Yup.string().required('State Name is required') 
+    {
+      name: 'stateName',
+      label: 'State Name',
+      type: 'text',
+      validation: Yup.string().required('State Name is required')
     },
-    { 
-      name: 'countryId', 
-      label: 'Country', 
-      type: 'select', 
+    {
+      name: 'countryId',
+      label: 'Country',
+      type: 'select',
       options: countries.length > 0 ? countries : [{ value: '', label: 'Loading...' }],
-      validation: Yup.string().required('Country is required') 
+      validation: Yup.string().required('Country is required'),
+      renderCell: (val, row) => row.countryName || val
     },
   ];
 

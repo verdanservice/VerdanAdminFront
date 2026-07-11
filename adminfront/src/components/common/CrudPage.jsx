@@ -10,6 +10,8 @@ import Button from '../ui/Button';
 import Input from '../ui/Input';
 import Select from '../ui/Select';
 import Badge from '../ui/Badge';
+import Dropdown from '../ui/Dropdown';
+import { FiMoreVertical } from 'react-icons/fi';
 
 export const CrudPage = ({
   title,
@@ -210,39 +212,40 @@ export const CrudPage = ({
       id: 'actions',
       cell: (info) => {
         const row = info.row.original;
+        
+        const actionItems = [];
+        
+        if (renderDetails) {
+          actionItems.push({ 
+            label: 'View Details', 
+            icon: FiEye, 
+            onClick: () => {
+              setDetailRow(row);
+              setIsDetailOpen(true);
+            }
+          });
+        }
+        
+        if (enableEdit) {
+          actionItems.push({ label: 'Edit', icon: FiEdit, onClick: () => handleOpenEdit(row) });
+        }
+        
+        if (enableDelete) {
+          if (actionItems.length > 0) actionItems.push({ divider: true });
+          actionItems.push({ label: 'Delete', icon: FiTrash2, onClick: () => handleDelete(row.id), danger: true });
+        }
+
         return (
-          <div className="flex gap-1">
-            {renderDetails && (
-              <button
-                onClick={() => {
-                  setDetailRow(row);
-                  setIsDetailOpen(true);
-                }}
-                className="p-1.5 text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/20 rounded-lg transition-colors cursor-pointer"
-                title="View Details"
-              >
-                <FiEye className="h-4 w-4" />
+          <Dropdown
+            trigger={
+              <button className="p-1.5 hover:bg-bg-accent rounded-lg transition-colors flex items-center justify-center cursor-pointer">
+                <FiMoreVertical className="h-5 w-5 text-muted-main" />
               </button>
-            )}
-            {enableEdit && (
-              <button
-                onClick={() => handleOpenEdit(row)}
-                className="p-1.5 text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-950/20 rounded-lg transition-colors cursor-pointer"
-                title="Edit"
-              >
-                <FiEdit className="h-4 w-4" />
-              </button>
-            )}
-            {enableDelete && (
-              <button
-                onClick={() => handleDelete(row.id)}
-                className="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/20 rounded-lg transition-colors cursor-pointer"
-                title="Delete"
-              >
-                <FiTrash2 className="h-4 w-4" />
-              </button>
-            )}
-          </div>
+            }
+            items={actionItems}
+            align="right"
+            usePortal={true}
+          />
         );
       },
     });

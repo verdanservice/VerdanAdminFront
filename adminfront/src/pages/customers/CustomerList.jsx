@@ -52,6 +52,22 @@ export const CustomerList = () => {
     return customerService.updateCustomer(id, payload);
   };
 
+  const handleCreate = async (data) => {
+    const nameParts = (data.name || '').trim().split(/\s+/);
+    const firstName = nameParts[0] || 'Customer';
+    const lastName = nameParts.slice(1).join(' ') || 'Account';
+    const payload = {
+      customer: {
+        firstName,
+        lastName,
+        email: data.email,
+        phoneNo: data.phone
+      },
+      password: 'password123' // default password for new customers
+    };
+    return customerService.createCustomer(payload);
+  };
+
   const handleDelete = async (id) => {
     return customerService.deleteCustomer(id);
   };
@@ -64,8 +80,9 @@ export const CustomerList = () => {
       fields={fields}
       searchPlaceholder="Search customers by name, email or phone..."
       renderDetails={(row) => <CustomerDetails customerId={row.id} showHeader={false} />}
-      showAddButton={false}
+      showAddButton={true}
       fetchData={fetchCustomers}
+      onCreate={handleCreate}
       onUpdate={handleUpdate}
       onDelete={handleDelete}
     />

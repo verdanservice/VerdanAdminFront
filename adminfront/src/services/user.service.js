@@ -53,7 +53,7 @@ export const userService = {
     const nameParts = (data.name || '').trim().split(/\s+/);
     const firstName = nameParts[0] || 'User';
     const lastName = nameParts.slice(1).join(' ') || 'Account';
-    
+
     let roleId = 2;
     try {
       const rolesRes = await roleService.getRoles();

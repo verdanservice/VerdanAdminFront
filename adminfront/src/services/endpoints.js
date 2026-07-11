@@ -15,11 +15,17 @@ export const ENDPOINTS = {
   ROLE_DETAILS: (id) => `/Role/${id}`,
   ROLE_PERMISSIONS: (id) => `/Role/${id}/permissions`,
   
-  CUSTOMERS: '/Customer',
-  CUSTOMER_DETAILS: (id) => `/Customer/${id}`,
+  CUSTOMERS: '/Customer/GetCustomers',
+  CUSTOMER_DETAILS: (id) => `/Customer/GetCustomerById/${id}`,
+  CUSTOMER_INSERT: '/Customer/InsertCustomer',
+  CUSTOMER_UPDATE: (id) => `/Customer/UpdateCustomer/${id}`,
+  CUSTOMER_DELETE: (id) => `/Customer/DeleteCustomer/${id}`,
   
-  WORKERS: '/Worker',
-  WORKER_DETAILS: (id) => `/Worker/${id}`,
+  WORKERS: '/Worker/GetWorkers',
+  WORKER_DETAILS: (id) => `/Worker/GetWorkerById/${id}`,
+  WORKER_INSERT: '/Worker/InsertWorker',
+  WORKER_UPDATE: (id) => `/Worker/UpdateWorker/${id}`,
+  WORKER_DELETE: (id) => `/Worker/DeleteWorker/${id}`,
   WORKER_SUSPEND: (id) => `/Worker/${id}/suspend`,
   WORKER_UNSUSPEND: (id) => `/Worker/${id}/unsuspend`,
   

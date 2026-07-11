@@ -1,12 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { DUMMY_CUSTOMERS, DUMMY_BOOKINGS, DUMMY_CUSTOMER_PAYMENTS } from '../../data/dummyData';
+import { DUMMY_BOOKINGS, DUMMY_CUSTOMER_PAYMENTS } from '../../data/dummyData';
 import { FiMail, FiPhone, FiCalendar, FiDollarSign, FiClock, FiActivity } from 'react-icons/fi';
 import Badge from '../../components/ui/Badge';
 import Select from '../../components/ui/Select';
 import DataTable from '../../components/tables/DataTable';
+import customerService from '../../services/customer.service';
 
 export const CustomerDetails = ({ customerId, showHeader = true }) => {
-  const [selectedId, setSelectedId] = useState(customerId || 1);
+  const [selectedId, setSelectedId] = useState(customerId || null);
+  const [customer, setCustomer] = useState(null);
+  const [customerOptions, setCustomerOptions] = useState([]);
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
     if (customerId) {
@@ -14,7 +18,47 @@ export const CustomerDetails = ({ customerId, showHeader = true }) => {
     }
   }, [customerId]);
 
-  const customer = DUMMY_CUSTOMERS.find(c => c.id === Number(selectedId)) || DUMMY_CUSTOMERS[0];
+  useEffect(() => {
+    if (showHeader) {
+      customerService.getCustomers().then(res => {
+        if (res.data?.success && res.data?.data) {
+          setCustomerOptions(res.data.data.map(c => ({
+            value: c.id,
+            label: `${c.firstName || ''} ${c.lastName || ''}`.trim() || 'Customer Account'
+          })));
+          if (!selectedId && res.data.data.length > 0) {
+            setSelectedId(res.data.data[0].id);
+          }
+        }
+      });
+    }
+  }, [showHeader]);
+
+  useEffect(() => {
+    if (selectedId) {
+      setLoading(true);
+      customerService.getCustomerById(selectedId).then(res => {
+        if (res.data?.success && res.data?.data) {
+          const c = res.data.data;
+          setCustomer({
+            id: c.id,
+            name: `${c.firstName || ''} ${c.lastName || ''}`.trim() || 'Customer Account',
+            email: c.email,
+            phone: c.phoneNo || c.phone || '',
+            status: c.status || 'Active',
+            joinedDate: c.createdAt ? new Date(c.createdAt).toLocaleDateString() : '2026-06-28'
+          });
+        }
+      }).finally(() => {
+        setLoading(false);
+      });
+    }
+  }, [selectedId]);
+
+  if (loading || !customer) {
+    return <div className="p-4 text-center text-muted-main">Loading customer details...</div>;
+  }
+
   const bookings = DUMMY_BOOKINGS.filter(b => b.customer === customer.name);
   const payments = DUMMY_CUSTOMER_PAYMENTS.filter(p => p.customer === customer.name);
 
@@ -43,7 +87,7 @@ export const CustomerDetails = ({ customerId, showHeader = true }) => {
               label="Switch Customer"
               value={selectedId}
               onChange={(e) => setSelectedId(Number(e.target.value))}
-              options={DUMMY_CUSTOMERS.map(c => ({ value: c.id, label: c.name }))}
+              options={customerOptions}
             />
           </div>
         </div>

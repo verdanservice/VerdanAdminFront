@@ -9,13 +9,13 @@ export const workerService = {
     return apiInstance.get(ENDPOINTS.WORKER_DETAILS(id));
   },
   createWorker: async (data) => {
-    return apiInstance.post(ENDPOINTS.WORKERS, data);
+    return apiInstance.post(ENDPOINTS.WORKER_INSERT, data);
   },
   updateWorker: async (id, data) => {
-    return apiInstance.put(ENDPOINTS.WORKER_DETAILS(id), data);
+    return apiInstance.put(ENDPOINTS.WORKER_UPDATE(id), data);
   },
   deleteWorker: async (id) => {
-    return apiInstance.delete(ENDPOINTS.WORKER_DETAILS(id));
+    return apiInstance.delete(ENDPOINTS.WORKER_DELETE(id));
   },
   suspendWorker: async (id, days) => {
     return apiInstance.post(ENDPOINTS.WORKER_SUSPEND(id), { days: Number(days) });
